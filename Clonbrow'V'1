@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clonbrow - AI Operated OS Browser</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Added marked.js to the root so the OS can format Native Web Searches -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+        body {
+            background-color: #f8f9fa;
+            color: #111827;
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        .view-layer {
+            transition: opacity 0.2s ease-in-out;
+        }
+        .view-layer.hidden {
+            opacity: 0;
+            pointer-events: none;
+            display: none !important;
+        }
+        .view-layer:not(.hidden) {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="bg-white border-b border-gray-200 pt-3 px-4 flex flex-col gap-4 z-20 relative shrink-0">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-6 h-6 bg-black rounded flex items-center justify-center">
+                    <div class="w-2 h-2 bg-white rounded-full"></div>
+                </div>
+                <h1 class="text-lg font-bold text-gray-900 tracking-tight">OS Workspace</h1>
+            </div>
+            <div class="text-sm text-gray-500">
+                <span id="system-time"></span>
+            </div>
+        </div>
+
+        <div>
+            <button onclick="window.goHome()" class="px-4 py-1.5 border border-gray-200 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors mb-2">Home</button>
+        </div>
+
+        <div class="flex items-center gap-1 mt-auto">
+            <div id="tabs-container" class="flex gap-1 overflow-x-auto no-scrollbar max-w-[80%]"></div>
+            <button onclick="window.addNewTab()" class="px-3 py-1.5 text-gray-400 hover:text-gray-800 transition-colors text-lg font-light mb-1">+</button>
+        </div>
+    </header>
+
+    <main class="flex-grow relative overflow-hidden flex bg-transparent">
+        <div id="viewport-container" class="w-full h-full relative">
+            
+            <!-- Home Screen -->
+            <div id="home-screen" class="view-layer flex flex-col items-center justify-start pt-16 h-full overflow-y-auto z-10 relative bg-[#f8f9fa] px-4 pb-20">
+                <div class="mb-12 text-center">
+                    <h2 class="text-4xl font-bold text-gray-900 mb-3 tracking-tight">Select Environment</h2>
+                    <p class="text-gray-500 text-lg">Initialize a secure sandbox or utility module to begin your workflow.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 w-full max-w-6xl">
+                    
+                    <!-- NATIVE: GOOGLE SEARCH TERMINAL -->
+                    <div onclick="window.openNativeApp('app-google-search', 'Web Search')" class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow cursor-pointer flex flex-col h-full">
+                        <div class="flex items-start justify-between mb-2">
+                            <h3 class="text-lg font-bold text-gray-900">Web Search</h3>
+                            <span class="bg-gray-100 text-gray-600 text-[10px] font-medium px-2 py-0.5 rounded">Native</span>
+                        </div>
+                        <p class="text-sm text-gray-500 mb-6 flex-grow">Query global domains securely via AI-grounded search synthesis.</p>
+                        <div class="flex items-center gap-2 mt-auto">
+                            <div class="w-1.5 h-1.5 rounded-full bg-green-500"></div>
+                            <span class="text-xs text-gray-400 font-medium">Active</span>
+                        </div>
+                    </div>
+
+                    <!-- LOCAL APP: CLONEXX_AI -->
+                    <div onclick="window.openAppSandbox('Clonexx AI', 'src-clonexxai')" class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow cursor-pointer flex flex-col h-full">
+                        <div class="flex items-start justify-between mb-2">
+                            <h3 class="text-lg font-bold text-gray-900">Clonexx AI</h3>
+                            <span class="bg-gray-100 text-gray-600 text-[10px] font-medium px-2 py-0.5 rounded">v4.0</span>
+                        </div>
+                        <p class="text-sm text-gray-500 mb-6 flex-grow">Conversational terminal interface for advanced queries.</p>
+                        <div class="flex items-center gap-2 mt-auto">
+                            <div class="w-1.5 h-1.5 rounded-full bg-green-500"></div>
+                            <span class="text-xs text-gray-400 font-medium">Active</span>
+                        </div>
+                    </div>
+
+                    <!-- LOCAL APP: RED_CELL_RESEARCH -->
+                    <div onclick="window.openAppSandbox('Intelligence Node', 'src-research')" class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow cursor-pointer flex flex-col h-full">
+                        <div class="flex items-start justify-between mb-2">
+                            <h3 class="text-lg font-bold text-gray-900">Intelligence Node</h3>
+                            <span class="bg-gray-100 text-gray-600 text-[10px] font-medium px-2 py-0.5 rounded">v2.1</span>
+                        </div>
+                        <p class="text-sm text-gray-500 mb-6 flex-grow">Synthesizes complete structured dossiers from global data.</p>
+                        <div class="flex items-center gap-2 mt-auto">
+                            <div class="w-1.5 h-1.5 rounded-full bg-green-500"></div>
+                            <span class="text-xs text-gray-400 font-medium">Active</span>
+                        </div>
+                    </div>
+
+                    <!-- LOCAL APP: RED_CELL_EDU -->
+                    <div onclick="window.openAppSandbox('Edu Core', 'src-edu')" class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow cursor-pointer flex flex-col h-full">
+                        <div class="flex items-start justify-between mb-2">
+                            <h3 class="text-lg font-bold text-gray-900">Edu Core</h3>
+                            <span class="bg-gray-100 text-gray-600 text-[10px] font-medium px-2 py-0.5 rounded">v1.8</span>
+                        </div>
+                        <p class="text-sm text-gray-500 mb-6 flex-grow">Generates comprehensive educational reports and context.</p>
+                        <div class="flex items-center gap-2 mt-auto">
+                            <div class="w-1.5 h-1.5 rounded-full bg-green-500"></div>
+                            <span class="text-xs text-gray-400 font-medium">Active</span>
+                        </div>
+                    </div>
+
+                    <!-- LOCAL APP: HOLO_FORGE -->
+                    <div onclick="window.openAppSandbox('HoloForge 3D', 'src-holo')" class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow cursor-pointer flex flex-col h-full">
+                        <div class="flex items-start justify-between mb-2">
+                            <h3 class="text-lg font-bold text-gray-900">HoloForge 3D</h3>
+                            <span class="bg-gray-100 text-gray-600 text-[10px] font-medium px-2 py-0.5 rounded">v3.5</span>
+                        </div>
+                        <p class="text-sm text-gray-500 mb-6 flex-grow">Translates image uploads into 3D scene compositions.</p>
+                        <div class="flex items-center gap-2 mt-auto">
+                            <div class="w-1.5 h-1.5 rounded-full bg-green-500"></div>
+                            <span class="text-xs text-gray-400 font-medium">Active</span>
+                        </div>
+                    </div>
+
+                    <!-- LOCAL APP: GAME_ARCHITECT -->
+                    <div onclick="window.openAppSandbox('Canvas Builder', 'src-game')" class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow cursor-pointer flex flex-col h-full">
+                        <div class="flex items-start justify-between mb-2">
+                            <h3 class="text-lg font-bold text-gray-900">Canvas Builder</h3>
+                            <span class="bg-gray-100 text-gray-600 text-[10px] font-medium px-2 py-0.5 rounded">v4.0</span>
+                        </div>
+                        <p class="text-sm text-gray-500 mb-6 flex-grow">Compiles HTML5 Canvas logic from text prompts.</p>
+                        <div class="flex items-center gap-2 mt-auto">
+                            <div class="w-1.5 h-1.5 rounded-full bg-green-500"></div>
+                            <span class="text-xs text-gray-400 font-medium">Active</span>
+                        </div>
+                    </div>
+
+                    <!-- LOCAL APP: WEB_ARCHITECT -->
+                    <div onclick="window.openAppSandbox('UI Architect', 'src-web')" class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow cursor-pointer flex flex-col h-full">
+                        <div class="flex items-start justify-between mb-2">
+                            <h3 class="text-lg font-bold text-gray-900">UI Architect</h3>
+                            <span class="bg-gray-100 text-gray-600 text-[10px] font-medium px-2 py-0.5 rounded">v3.0</span>
+                        </div>
+                        <p class="text-sm text-gray-500 mb-6 flex-grow">Generates responsive Tailwind HTML interfaces.</p>
+                        <div class="flex items-center gap-2 mt-auto">
+                            <div class="w-1.5 h-1.5 rounded-full bg-green-500"></div>
+                            <span class="text-xs text-gray-400 font-medium">Active</span>
+                        </div>
+                    </div>
+
+                    <!-- LOCAL APP: TUTOR_NODE -->
+                    <div onclick="window.openAppSandbox('Tutor Node', 'src-tutor')" class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow cursor-pointer flex flex-col h-full">
+                        <div class="flex items-start justify-between mb-2">
+                            <h3 class="text-lg font-bold text-gray-900">Tutor Node</h3>
+                            <span class="bg-gray-100 text-gray-600 text-[10px] font-medium px-2 py-0.5 rounded">v2.0</span>
+                        </div>
+                        <p class="text-sm text-gray-500 mb-6 flex-grow">Dynamic study uplink and conversational tutoring.</p>
+                        <div class="flex items-center gap-2 mt-auto">
+                            <div class="w-1.5 h-1.5 rounded-full bg-green-500"></div>
+                            <span class="text-xs text-gray-400 font-medium">Active</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- External Web Browser Container (Houses multiple sandboxed iframes) -->
+            <div id="browser-container" class="view-layer hidden w-full h-full relative z-10 bg-[#f8f9fa]">
+                <div class="absolute top-4 right-4 z-50 pointer-events-none">
+                    <p class="text-xs text-gray-500 bg-white px-3 py-1.5 rounded-full shadow-sm border border-gray-200 font-medium">Sandbox Active</p>
+                </div>
+                <!-- Unique iframes will be dynamically injected here using srcdoc -->
+                <div id="iframes-wrapper" class="w-full h-full relative"></div>
+            </div>
+
+            <!-- NATIVE APP: GOOGLE SEARCH TERMINAL (Rebuilt to bypass Google's iframe block) -->
+            <div id="app-google-search" class="view-layer hidden w-full h-full absolute top-0 left-0 bg-[#f8f9fa] z-20 flex flex-col items-center pt-24 overflow-y-auto pb-20">
+                
+                <div class="w-full max-w-2xl px-6 flex flex-col items-center transition-all duration-300" id="gs-search-wrapper">
+                    <div class="w-12 h-12 bg-black rounded-xl flex items-center justify-center mb-6 shadow-md">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    </div>
+                    <h2 class="text-3xl font-bold mb-8 tracking-tight text-gray-900">Web Search</h2>
+                    
+                    <form id="gs-google-form" class="w-full relative">
+                        <input type="text" id="google-search-input" autocomplete="off" spellcheck="false" class="w-full bg-white border border-gray-300 rounded-full px-6 py-4 text-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent transition-all" placeholder="Search the web securely...">
+                        <button type="submit" class="absolute right-2 top-1/2 transform -translate-y-1/2 bg-black text-white p-2.5 rounded-full hover:bg-gray-800 transition-colors">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                        </button>
+                    </form>
+                    <div id="gs-output-log" class="mt-6 text-sm text-gray-500 font-medium text-center h-6"></div>
+                </div>
+
+                <!-- Web Search Results container (Replacing the broken Google iframe) -->
+                <div id="gs-results-container" class="hidden w-full max-w-3xl mt-4 bg-white border border-gray-200 rounded-2xl p-8 shadow-sm text-gray-800 leading-relaxed text-sm mb-12">
+                    <!-- Markdown Results injected here -->
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-[10px] font-mono px-4 py-2 flex justify-between border-t border-gray-200 bg-white text-gray-400 z-30 relative shrink-0">
+        <div>OS: Minimalist Workspace // Status: Online</div>
+        <div>Session Uptime: <span id="uptime-val">0</span>s</div>
+    </footer>
+
+    <!-- ========================================== -->
+    <!-- SECURE APP DATA STORAGE                    -->
+    <!-- ========================================== -->
+
+<script type="text/plain" id="src-clonexxai">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clonexx AI</title>
+    <script src="https://cdn.tailwindcss.com">[END_SCRIPT_TAG]
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js">[END_SCRIPT_TAG]
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #f8f9fa; color: #111827; font-family: 'Inter', sans-serif; height: 100vh; margin:0; display: flex; justify-content: center; padding: 20px;}
+        .chat-container { width: 100%; max-w-4xl; background: #ffffff; border: 1px solid #e5e7eb; border-radius: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; flex-direction: column; overflow: hidden; }
+        .status-bar { border-bottom: 1px solid #e5e7eb; padding: 16px 24px; font-size: 0.875rem; display: flex; justify-content: space-between; align-items: center; background: #f9fafb; font-weight: 500; color: #4b5563;}
+        #chat-window { flex-grow: 1; overflow-y: auto; padding: 24px; scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; display: flex; flex-direction: column; gap: 20px;}
+        
+        .message { display: flex; flex-direction: column; max-w: 80%; animation: fadeIn 0.3s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .ai-message { align-self: flex-start; background: #f3f4f6; color: #1f2937; padding: 16px; border-radius: 16px; border-bottom-left-radius: 4px;}
+        .user-message { align-self: flex-end; background: #111827; color: #ffffff; padding: 12px 16px; border-radius: 16px; border-bottom-right-radius: 4px;}
+        
+        .input-area { border-top: 1px solid #e5e7eb; padding: 16px 24px; display: flex; gap: 12px; background: #ffffff; align-items: center;}
+        input[type="text"] { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 99px; color: #111827; flex-grow: 1; outline: none; padding: 12px 20px; font-size: 0.95rem; transition: all 0.2s;}
+        input[type="text"]:focus { border-color: #9ca3af; background: #ffffff; box-shadow: 0 0 0 2px rgba(0,0,0,0.05);}
+        
+        .markdown-content p { margin-bottom: 10px; } 
+        .markdown-content pre { background: #1f2937; color: #f9fafb; padding: 12px; border-radius: 8px; overflow-x: auto; margin-bottom: 10px; font-family: monospace; font-size: 0.85rem;} 
+        .markdown-content code { background: #e5e7eb; padding: 2px 6px; border-radius: 4px; font-family: monospace; font-size: 0.85rem; color: #ef4444;}
+        .markdown-content pre code { background: transparent; color: inherit; padding: 0; }
+        .ai-header { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; color: #6b7280; margin-bottom: 6px; display: flex; align-items: center; gap: 6px;}
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="status-bar">
+            <span>Clonexx AI Environment</span>
+            <span id="timestamp"></span>
+        </div>
+        <div id="chat-window">
+            <div class="message ai-message">
+                <div class="ai-header">
+                    <div style="width:6px; height:6px; background:#10b981; border-radius:50%; margin-top:0px;"></div> Clonexx AI
+                </div>
+                <div class="markdown-content mt-1">System initialized. Ready for processing. What can I help you with today?</div>
+            </div>
+        </div>
+        <div class="input-area">
+            <input type="text" id="user-input" placeholder="Message Clonexx AI..." autocomplete="off">
+        </div>
+    </div>
+<script>
+    const apiKey = "AIzaSyC2ureCotH5YKmUoYYac0NpOVVVoOPG3aY"; 
+    const chatWindow = document.getElementById('chat-window');
+    const userInput = document.getElementById('user-input');
+    const timestamp = document.getElementById('timestamp');
+    let chatHistory = [];
+    setInterval(() => { timestamp.innerText = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}); }, 1000);
+
+    async function callGemini(query) {
+        const payload = {
+            contents: [...chatHistory, { role: "user", parts: [{ text: query }] }],
+            tools: [{ "google_search": {} }]
+        };
+        const fetchFn = window.parent && window.parent.fetch ? window.parent.fetch : fetch;
+        const res = await fetchFn(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, { 
+            method: 'POST', 
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload) 
+        });
+        if (!res.ok) {
+            const errData = await res.text();
+            throw new Error(`API Error ${res.status}: ${errData}`);
+        }
+        return await res.json();
+    }
+
+    async function handleSubmission() {
+        const query = userInput.value.trim(); if (!query) return;
+        chatWindow.innerHTML += `<div class="message user-message"><div>${query}</div></div>`;
+        userInput.value = ''; userInput.disabled = true;
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+        try {
+            const data = await callGemini(query);
+            const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!text) throw new Error("No data returned from API.");
+            chatHistory.push({ role: "user", parts: [{ text: query }] }, { role: "model", parts: [{ text: text }] });
+            chatWindow.innerHTML += `
+                <div class="message ai-message">
+                    <div class="ai-header"><div style="width:6px; height:6px; background:#10b981; border-radius:50%; margin-top:0px;"></div> Clonexx AI</div>
+                    <div class="markdown-content mt-1">${marked.parse(text)}</div>
+                </div>`;
+        } catch (err) {
+            chatWindow.innerHTML += `<div class="message ai-message"><div class="text-red-600 font-medium">Error: ${err.message}</div></div>`;
+        }
+        userInput.disabled = false; userInput.focus(); chatWindow.scrollTop = chatWindow.scrollHeight;
+    }
+    userInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') handleSubmission(); });
+[END_SCRIPT_TAG]
+</body>
+</html>
+</script>
+
+<script type="text/plain" id="src-research">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intelligence Node</title>
+    <script src="https://cdn.tailwindcss.com">[END_SCRIPT_TAG]
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js">[END_SCRIPT_TAG]
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #f8f9fa; color: #111827; font-family: 'Inter', sans-serif; margin: 0; height: 100vh; display: flex; justify-content: center; padding: 24px;}
+        .app-container { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); width: 100%; max-w-5xl; display: flex; flex-direction: column; overflow: hidden; }
+        .app-header { background: #f9fafb; border-bottom: 1px solid #e5e7eb; padding: 16px 24px; font-weight: 600; color: #374151; display: flex; justify-content: space-between; align-items: center; }
+        .intel-card { border-left: 3px solid #111827; padding: 24px; margin: 16px 0; background: #f9fafb; border-radius: 0 12px 12px 0; border: 1px solid #f3f4f6; border-left-width: 3px;}
+    </style>
+</head>
+<body>
+    <div class="app-container relative">
+        <div class="app-header">
+            <div class="flex items-center gap-2"><div class="w-2 h-2 rounded-full bg-green-500"></div> Intelligence Node</div>
+            <span id="clock" class="text-sm font-medium text-gray-500">00:00</span>
+        </div>
+        <div class="flex-1 flex flex-col p-8 overflow-hidden">
+            <div id="output" class="flex-1 overflow-y-auto mb-6 space-y-4 pr-2">
+                <div class="text-center py-10">
+                    <h1 class="text-3xl font-bold mb-3 text-gray-900 tracking-tight">Research Synthesizer</h1>
+                    <p class="text-gray-500">Enter a target topic to generate a structured, comprehensive dossier.</p>
+                </div>
+            </div>
+            <div class="border border-gray-200 rounded-xl p-2 flex items-center gap-3 bg-white shadow-sm focus-within:ring-2 focus-within:ring-black focus-within:border-transparent transition-all">
+                <input type="text" id="userInput" class="bg-transparent flex-1 border-none text-gray-900 placeholder-gray-400 outline-none px-4 py-2" placeholder="Research topic..." autocomplete="off">
+                <button id="sendBtn" class="bg-black text-white px-6 py-2.5 rounded-lg font-medium hover:bg-gray-800 transition-colors">Execute</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="action-bar" class="absolute bottom-10 right-10 hidden z-50">
+        <button id="exportBtn" class="bg-white border border-gray-200 shadow-lg px-6 py-3 rounded-full hover:bg-gray-50 text-gray-900 font-semibold transition-all flex items-center gap-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+            Export PDF
+        </button>
+    </div>
+<script>
+    const apiKey = "AIzaSyBNWjaPCQwyhGE4JsbBu9Ip5CFMeA4wsKc"; 
+    const output = document.getElementById('output');
+    const userInput = document.getElementById('userInput');
+    let lastResearchData = "";
+    setInterval(() => { document.getElementById('clock').textContent = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}); }, 1000);
+
+    document.getElementById('sendBtn').onclick = async () => {
+        const val = userInput.value.trim(); if (!val) return;
+        document.querySelector('.text-center.py-10')?.remove();
+        output.innerHTML += `<div class="bg-gray-100 rounded-lg p-4 inline-block ml-auto max-w-[80%] float-right clear-both text-gray-900 font-medium">${val}</div><div class="clear-both mb-4"></div>`;
+        userInput.value = "";
+        
+        const payload = { contents: [{ parts: [{ text: val }] }], tools: [{ "google_search": {} }] };
+        
+        try {
+            const fetchFn = window.parent && window.parent.fetch ? window.parent.fetch : fetch;
+            const res = await fetchFn(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, { 
+                method: 'POST', 
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload) 
+            });
+            if (!res.ok) throw new Error(`API Error ${res.status}: ${await res.text()}`);
+            const data = await res.json();
+            lastResearchData = data.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!lastResearchData) throw new Error("No output generated by AI.");
+            
+            let html = lastResearchData.replace(/### (.*$)/gim, '<h3 class="text-lg font-bold mt-5 mb-2 text-gray-900">$1</h3>')
+                                       .replace(/## (.*$)/gim, '<h2 class="text-xl font-bold mt-6 mb-3 text-gray-900 border-b pb-2 border-gray-200">$1</h2>')
+                                       .replace(/\n/g, '<br>');
+            output.innerHTML += `<div class="intel-card text-gray-700 leading-relaxed clear-both"><div class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-4">Generated Dossier</div>${html}</div>`;
+            document.getElementById('action-bar').classList.remove('hidden');
+        } catch(e) {
+            output.innerHTML += `<div class="intel-card border-l-red-500 text-red-600 clear-both font-medium">System Error: ${e.message}</div>`;
+        }
+        output.scrollTop = output.scrollHeight;
+    };
+
+    document.getElementById('exportBtn').onclick = () => {
+        const div = document.createElement('div');
+        div.style = 'padding:40px; background:#fff; color:#111; font-family:Inter, sans-serif;';
+        div.innerHTML = `<h1 style="color:#111; font-size: 24px; border-bottom: 2px solid #eee; padding-bottom: 10px;">Intelligence Dossier</h1><div style="font-size:14px; line-height:1.6; margin-top:20px;">${lastResearchData.replace(/\n/g, '<br>')}</div>`;
+        html2pdf().set({ margin:10, filename:`Dossier_${Date.now()}.pdf`, html2canvas:{scale:2} }).from(div).save();
+    };
+[END_SCRIPT_TAG]
+</body>
+</html>
+</script>
+
+<script type="text/plain" id="src-edu">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edu Core</title>
+    <script src="https://cdn.tailwindcss.com">[END_SCRIPT_TAG]
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js">[END_SCRIPT_TAG]
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #f8f9fa; color: #111827; font-family: 'Inter', sans-serif; margin: 0; height: 100vh; display: flex; justify-content: center; padding: 24px;}
+        .app-container { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); width: 100%; max-w-5xl; display: flex; flex-direction: column; overflow: hidden; }
+        .app-header { background: #f9fafb; border-bottom: 1px solid #e5e7eb; padding: 16px 24px; font-weight: 600; color: #374151; display: flex; align-items: center; gap:8px;}
+        .report-card { border: 1px solid #e5e7eb; padding: 32px; margin: 16px 0; background: #ffffff; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);}
+    </style>
+</head>
+<body>
+    <div class="app-container relative">
+        <div class="app-header">
+            <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+            Edu Core
+        </div>
+        <div class="flex-1 flex flex-col p-8 overflow-hidden bg-gray-50">
+            <div id="output" class="flex-1 overflow-y-auto mb-6 pr-2">
+                <div class="text-center py-10">
+                    <h1 class="text-3xl font-bold mb-3 text-gray-900 tracking-tight">Academic Synthesizer</h1>
+                    <p class="text-gray-500">Enter a learning topic to generate a comprehensive academic report.</p>
+                </div>
+            </div>
+            <div class="border border-gray-200 rounded-xl p-2 flex gap-3 bg-white shadow-sm focus-within:ring-2 focus-within:ring-black">
+                <input type="text" id="userInput" class="bg-transparent flex-1 border-none text-gray-900 outline-none px-4 py-2" placeholder="Subject or topic...">
+                <button id="sendBtn" class="bg-black text-white px-6 py-2.5 rounded-lg font-medium hover:bg-gray-800 transition-colors">Compile Report</button>
+            </div>
+        </div>
+    </div>
+    <div id="action-bar" class="absolute bottom-10 right-10 hidden z-50">
+        <button id="exportBtn" class="bg-white border border-gray-200 shadow-lg px-6 py-3 rounded-full hover:bg-gray-50 text-gray-900 font-semibold transition-all flex items-center gap-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+            Export PDF
+        </button>
+    </div>
+<script>
+    const apiKey = "AIzaSyC2ureCotH5YKmUoYYac0NpOVVVoOPG3aY"; 
+    const output = document.getElementById('output');
+    let lastData = "";
+    document.getElementById('sendBtn').onclick = async () => {
+        const val = document.getElementById('userInput').value.trim(); if (!val) return;
+        document.querySelector('.text-center.py-10')?.remove();
+        output.innerHTML += `<div class="text-right mb-4"><span class="bg-gray-200 text-gray-900 px-4 py-2 rounded-lg inline-block font-medium">${val}</span></div>`;
+        document.getElementById('userInput').value = "";
+        
+        try {
+            const fetchFn = window.parent && window.parent.fetch ? window.parent.fetch : fetch;
+            const res = await fetchFn(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, { 
+                method: 'POST', 
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ contents: [{ parts: [{ text: "Write an extremely detailed educational report formatted clearly with headers on: " + val }] }] }) 
+            });
+            if (!res.ok) throw new Error(`API Error ${res.status}: ${await res.text()}`);
+            const data = await res.json();
+            lastData = data.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!lastData) throw new Error("No report generated.");
+            
+            let html = lastData.replace(/### (.*$)/gim, '<h3 class="text-lg font-bold mt-5 mb-2 text-gray-900">$1</h3>')
+                               .replace(/## (.*$)/gim, '<h2 class="text-xl font-bold mt-6 mb-3 text-gray-900 border-b pb-2 border-gray-200">$1</h2>')
+                               .replace(/\n/g, '<br>');
+                               
+            output.innerHTML += `<div class="report-card text-gray-700 leading-relaxed"><div class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-6 text-center">Academic Report</div>${html}</div>`;
+            document.getElementById('action-bar').classList.remove('hidden');
+        } catch(e) {
+            output.innerHTML += `<div class="report-card border-red-200 text-red-600 font-medium">Error: ${e.message}</div>`;
+        }
+        output.scrollTop = output.scrollHeight;
+    };
+    document.getElementById('exportBtn').onclick = () => {
+        const div = document.createElement('div'); div.style = 'padding:40px; background:#fff; color:#111; font-family:Inter, sans-serif;';
+        div.innerHTML = `<h1 style="color:#111; font-size:24px; border-bottom:1px solid #ccc; padding-bottom:10px;">Educational Report</h1><div style="font-size:14px; line-height:1.6; margin-top:20px;">${lastData.replace(/\n/g, '<br>')}</div>`;
+        html2pdf().set({ margin:10, filename:`Report_${Date.now()}.pdf`, html2canvas:{scale:2} }).from(div).save();
+    };
+[END_SCRIPT_TAG]
+</body>
+</html>
+</script>
+
+<script type="text/plain" id="src-tutor">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tutor Node</title>
+    <script src="https://cdn.tailwindcss.com">[END_SCRIPT_TAG]
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #f8f9fa; color: #111827; font-family: 'Inter', sans-serif; margin: 0; height: 100vh; display: flex; justify-content: center; padding: 24px;}
+        .chat-container { width: 100%; max-w-4xl; background: #ffffff; border: 1px solid #e5e7eb; border-radius: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; flex-direction: column; overflow: hidden; }
+        .header { border-bottom: 1px solid #e5e7eb; padding: 16px 24px; background: #f9fafb; font-weight: 600; color: #374151; display: flex; align-items: center; gap: 8px;}
+        .msg-tutor { background: #f0fdf4; color: #166534; padding: 16px; border-radius: 16px; border-bottom-left-radius: 4px; align-self: flex-start; max-width: 80%; margin-bottom: 16px; border: 1px solid #bbf7d0;}
+        .msg-user { background: #f3f4f6; color: #1f2937; padding: 12px 16px; border-radius: 16px; border-bottom-right-radius: 4px; align-self: flex-end; max-width: 80%; margin-bottom: 16px;}
+        #output { flex-grow: 1; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="header">
+            <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
+            Study Tutor
+        </div>
+        <div id="output">
+            <div class="msg-tutor font-medium">Hello! I'm your Study Tutor. What topic are we learning today?</div>
+        </div>
+        <div class="border-t border-gray-200 p-4 bg-white flex gap-3">
+            <input type="text" id="userInput" class="bg-gray-50 flex-1 border border-gray-200 rounded-full px-5 outline-none focus:ring-2 focus:ring-black focus:border-transparent transition-all" placeholder="Ask a question..." autocomplete="off">
+            <button id="sendBtn" class="bg-black text-white px-6 py-2.5 rounded-full font-medium hover:bg-gray-800 transition-colors">Send</button>
+        </div>
+    </div>
+<script>
+    const apiKey = "AIzaSyBNWjaPCQwyhGE4JsbBu9Ip5CFMeA4wsKc"; 
+    const output = document.getElementById('output');
+    const userInput = document.getElementById('userInput');
+    let chatHistory = [];
+    
+    async function sendMessage() {
+        const val = userInput.value.trim(); if (!val) return;
+        output.innerHTML += `<div class="msg-user">${val}</div>`;
+        userInput.value = '';
+        chatHistory.push({ role: "user", parts: [{ text: val }] });
+        output.scrollTop = output.scrollHeight;
+        
+        try {
+            const fetchFn = window.parent && window.parent.fetch ? window.parent.fetch : fetch;
+            const res = await fetchFn(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, { 
+                method: 'POST', 
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ contents: chatHistory }) 
+            });
+            if(!res.ok) throw new Error(`API Error ${res.status}: ${await res.text()}`);
+            const data = await res.json();
+            const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+            if(!text) throw new Error("No output.");
+            
+            chatHistory.push({ role: "model", parts: [{ text: text }] });
+            output.innerHTML += `<div class="msg-tutor leading-relaxed">${text.replace(/\n/g, '<br>')}</div>`;
+        } catch(e) {
+            chatHistory.pop();
+            output.innerHTML += `<div class="msg-tutor border-red-200 bg-red-50 text-red-600 font-medium">Error: ${e.message}</div>`;
+        }
+        output.scrollTop = output.scrollHeight;
+    }
+    document.getElementById('sendBtn').onclick = sendMessage;
+    userInput.addEventListener('keypress', (e) => { if(e.key === 'Enter') sendMessage(); });
+[END_SCRIPT_TAG]
+</body>
+</html>
+</script>
+
+<script type="text/plain" id="src-holo">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HoloForge 3D</title>
+    <script src="https://cdn.tailwindcss.com">[END_SCRIPT_TAG]
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js">[END_SCRIPT_TAG]
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js">[END_SCRIPT_TAG]
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #f8f9fa; color: #111827; font-family: 'Inter', sans-serif; margin: 0; overflow: hidden; height: 100vh; display: flex; flex-direction: column; }
+        .sidebar { background: #ffffff; border-right: 1px solid #e5e7eb; }
+        .drop-zone { border: 2px dashed #cbd5e1; background: #f8f9fa; cursor: pointer; transition: all 0.2s; }
+        .drop-zone:hover { border-color: #94a3b8; background: #f1f5f9; }
+        #canvas-container { width: 100%; height: 100%; position: relative; }
+    </style>
+</head>
+<body class="flex flex-col h-screen">
+    <header class="h-14 border-b border-gray-200 flex items-center px-6 bg-white z-10"><h1 class="font-bold text-gray-900">HoloForge 3D</h1></header>
+    <div class="flex-1 flex flex-col md:flex-row overflow-hidden relative">
+        <div class="w-full md:w-80 sidebar flex flex-col p-6 z-10 overflow-y-auto">
+            <div id="drop-zone" class="drop-zone rounded-xl flex flex-col items-center justify-center p-6 text-center mb-6 min-h-[160px]">
+                <svg class="w-8 h-8 text-gray-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                <p class="text-sm font-medium text-gray-600">Upload Reference Image</p>
+                <input type="file" id="file-input" class="hidden" accept="image/*">
+            </div>
+            <button id="generate-btn" disabled class="bg-black text-white rounded-lg w-full py-3 font-medium mb-4 hover:bg-gray-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">Generate 3D Scene</button>
+            <div class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Process Log</div>
+            <div id="status-log" class="text-xs text-gray-600 h-32 overflow-y-auto bg-gray-50 border border-gray-200 rounded-lg p-3 font-mono"></div>
+        </div>
+        <div class="flex-1 relative bg-gray-100"><div id="canvas-container"></div></div>
+    </div>
+    <script>
+        const apiKey = "AIzaSyC2ureCotH5YKmUoYYac0NpOVVVoOPG3aY"; 
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('file-input');
+        const generateBtn = document.getElementById('generate-btn');
+        const statusLog = document.getElementById('status-log');
+        let currentBase64Image = null, currentMimeType = null;
+        
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene(); scene.background = new THREE.Color(0xf1f5f9);
+        const camera = new THREE.PerspectiveCamera(60, container.clientWidth / container.clientHeight, 0.1, 1000); camera.position.set(0, 10, 20);
+        const renderer = new THREE.WebGLRenderer({ antialias: true }); renderer.setSize(container.clientWidth, container.clientHeight);
+        renderer.shadowMap.enabled = true;
+        container.appendChild(renderer.domElement);
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        let aiGeneratedGroup = new THREE.Group(); scene.add(aiGeneratedGroup);
+        
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.6); scene.add(ambientLight);
+        const dirLight = new THREE.DirectionalLight(0xffffff, 0.8); dirLight.position.set(10, 20, 10); dirLight.castShadow = true; scene.add(dirLight);
+        
+        function animate() { requestAnimationFrame(animate); controls.update(); renderer.render(scene, camera); } animate();
+        function logStatus(msg) { statusLog.innerHTML += `<div class="mb-1">${msg}</div>`; statusLog.scrollTop = statusLog.scrollHeight; }
+        
+        dropZone.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0]; if(!file) return;
+            currentMimeType = file.type;
+            const reader = new FileReader();
+            reader.onload = (e) => { currentBase64Image = e.target.result.split(',')[1]; generateBtn.disabled = false; logStatus(`Image loaded successfully.`); };
+            reader.readAsDataURL(file);
+        });
+
+        generateBtn.addEventListener('click', async () => {
+            if (!currentBase64Image) return;
+            generateBtn.disabled = true; logStatus("Compiling 3D Code...");
+            while(aiGeneratedGroup.children.length > 0) aiGeneratedGroup.remove(aiGeneratedGroup.children[0]);
+            const sys = `Write ONLY JS code using Three.js to build a 3D scene representing the image. Add objects to the global \`aiGeneratedGroup\`. Make materials look good in a light-themed environment.`;
+            const payload = { contents: [{ parts: [{ text: sys }, { inlineData: { mimeType: currentMimeType, data: currentBase64Image } }] }] };
+            try {
+                const fetchFn = window.parent && window.parent.fetch ? window.parent.fetch : fetch;
+                let res = await fetchFn(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, { 
+                    method: 'POST', 
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload) 
+                });
+                if(!res.ok) throw new Error(`API Error ${res.status}: ${await res.text()}`);
+                let data = await res.json();
+                let code = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                if(!code) throw new Error("No code generated.");
+                code = code.replace(/```javascript|```js|```/g, '');
+                new Function('THREE', 'aiGeneratedGroup', code)(THREE, aiGeneratedGroup);
+                logStatus("Scene rendered successfully.");
+            } catch(e) { logStatus("<span style='color:red'>Error: " + e.message + "</span>"); }
+            generateBtn.disabled = false;
+        });
+        
+        window.addEventListener('resize', () => {
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        });
+    [END_SCRIPT_TAG]
+</body>
+</html>
+</script>
+
+<script type="text/plain" id="src-game">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Canvas Builder</title>
+    <script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)">[END_SCRIPT_TAG]
+    <link href="[https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap](https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap)" rel="stylesheet">
+    <style>
+        body { background-color: #f8f9fa; color: #111827; font-family: 'Inter', sans-serif; overflow: hidden; height: 100vh; display: flex; margin:0; }
+        .sidebar { background: #ffffff; border-right: 1px solid #e5e7eb; width: 350px; padding: 24px; display: flex; flex-direction: column; }
+        textarea { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 12px; color: #111827; height: 150px; padding: 16px; width: 100%; outline: none; margin-bottom: 20px; resize: none; transition: all 0.2s; font-size: 0.9rem;}
+        textarea:focus { border-color: #9ca3af; box-shadow: 0 0 0 2px rgba(0,0,0,0.05); }
+        button { background: #000000; border: none; color: #ffffff; padding: 12px; cursor: pointer; margin-bottom:12px; font-weight: 500; border-radius: 8px; transition: background 0.2s;}
+        button:hover { background: #1f2937; }
+        #preview-container { flex: 1; background: #e2e8f0; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden;}
+        iframe { width: 100%; height: 100%; border: none; background: #ffffff;}
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2 class="font-bold mb-6 text-xl text-gray-900 tracking-tight">Canvas Builder</h2>
+        <textarea id="prompt" placeholder="Describe your 2D HTML5 Canvas game or interactive logic..."></textarea>
+        <button id="generate">Compile Engine</button>
+        <button id="exportBtn" style="display:none; background:#ffffff; border:1px solid #e5e7eb; color:#111827;">Download Output (.html)</button>
+        <div class="mt-4">
+            <div class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Build Log</div>
+            <div id="log" class="text-xs text-gray-600 h-24 overflow-y-auto font-mono bg-gray-50 rounded-lg p-3 border border-gray-100">Waiting for instructions...</div>
+        </div>
+    </div>
+    <div id="preview-container"><iframe id="preview"></iframe></div>
+    <script>
+        const apiKey = "AIzaSyBNWjaPCQwyhGE4JsbBu9Ip5CFMeA4wsKc";
+        let generatedHtml = "";
+        document.getElementById('generate').onclick = async () => {
+            const prompt = document.getElementById('prompt').value;
+            const log = document.getElementById('log');
+            if(!prompt) return;
+            document.getElementById('generate').disabled = true;
+            document.getElementById('generate').textContent = "Compiling...";
+            log.innerHTML += "<br>> Compiling logic...";
+            log.scrollTop = log.scrollHeight;
+            const sys = "Write a complete, single-file HTML5 Canvas game based on the prompt. ONLY output HTML.";
+            const payload = { contents: [{ parts: [{ text: prompt }] }], systemInstruction: { parts: [{ text: sys }] } };
+            try {
+                const fetchFn = window.parent && window.parent.fetch ? window.parent.fetch : fetch;
+                let res = await fetchFn(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, { 
+                    method: 'POST', 
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload) 
+                });
+                if(!res.ok) throw new Error(`API Error ${res.status}`);
+                let data = await res.json();
+                let outputCode = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                if(!outputCode) throw new Error("No output generated.");
+                generatedHtml = outputCode.replace(/```html|```/gi, '').trim();
+                
+                document.getElementById('preview').srcdoc = generatedHtml;
+                
+                log.innerHTML += "<br>> Deployed successfully.";
+                document.getElementById('exportBtn').style.display = "block";
+            } catch(e) { log.innerHTML += "<br>> <span style='color:red'>Error: " + e.message + "</span>"; }
+            document.getElementById('generate').disabled = false;
+            document.getElementById('generate').textContent = "Compile Engine";
+            log.scrollTop = log.scrollHeight;
+        };
+        document.getElementById('exportBtn').onclick = () => {
+            if (!generatedHtml) return;
+            const blob = new Blob([generatedHtml], { type: 'text/html' });
+            const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = `Build_${Date.now()}.html`;
+            link.click();
+        };
+    [END_SCRIPT_TAG]
+</body>
+</html>
+</script>
+
+<script type="text/plain" id="src-web">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>UI Architect</title>
+    <script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)">[END_SCRIPT_TAG]
+    <link href="[https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap](https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap)" rel="stylesheet">
+    <style>
+        body { background-color: #f8f9fa; color: #111827; font-family: 'Inter', sans-serif; overflow: hidden; height: 100vh; display: flex; margin:0; }
+        .sidebar { background: #ffffff; border-right: 1px solid #e5e7eb; width: 350px; padding: 24px; display: flex; flex-direction: column; }
+        textarea { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 12px; color: #111827; height: 150px; padding: 16px; width: 100%; outline: none; margin-bottom: 20px; resize: none; transition: all 0.2s; font-size: 0.9rem;}
+        textarea:focus { border-color: #9ca3af; box-shadow: 0 0 0 2px rgba(0,0,0,0.05); }
+        button { background: #000000; border: none; color: #ffffff; padding: 12px; cursor: pointer; margin-bottom:12px; font-weight: 500; border-radius: 8px; transition: background 0.2s;}
+        button:hover { background: #1f2937; }
+        #preview-container { flex: 1; background: #f1f5f9; position: relative;}
+        iframe { width: 100%; height: 100%; border: none; background: #ffffff;}
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2 class="font-bold mb-6 text-xl text-gray-900 tracking-tight">UI Architect</h2>
+        <textarea id="prompt" placeholder="Describe a beautiful modern interface or website..."></textarea>
+        <button id="generate">Generate UI</button>
+        <button id="exportBtn" style="display:none; background:#ffffff; border:1px solid #e5e7eb; color:#111827;">Download Output (.html)</button>
+        <div class="mt-4">
+            <div class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Build Log</div>
+            <div id="log" class="text-xs text-gray-600 h-24 overflow-y-auto font-mono bg-gray-50 rounded-lg p-3 border border-gray-100">Awaiting architecture prompt...</div>
+        </div>
+    </div>
+    <div id="preview-container"><iframe id="preview"></iframe></div>
+    <script>
+        const apiKey = "AIzaSyC2ureCotH5YKmUoYYac0NpOVVVoOPG3aY";
+        let generatedHtml = "";
+        document.getElementById('generate').onclick = async () => {
+            const prompt = document.getElementById('prompt').value;
+            const log = document.getElementById('log');
+            if(!prompt) return;
+            document.getElementById('generate').disabled = true;
+            document.getElementById('generate').textContent = "Generating...";
+            log.innerHTML += "<br>> Architecting DOM...";
+            log.scrollTop = log.scrollHeight;
+            const sys = "You are an Elite Web Developer. Write a breathtaking, standalone Tailwind HTML website based on the prompt. Include ALL CSS/JS inline. Output ONLY HTML without markdown block format.";
+            const payload = { contents: [{ parts: [{ text: prompt }] }], systemInstruction: { parts: [{ text: sys }] }, generationConfig: { temperature: 0.5 } };
+            try {
+                const fetchFn = window.parent && window.parent.fetch ? window.parent.fetch : fetch;
+                let res = await fetchFn(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, { 
+                    method: 'POST', 
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload) 
+                });
+                if(!res.ok) throw new Error(`API Error ${res.status}`);
+                let data = await res.json();
+                let outputCode = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                if(!outputCode) throw new Error("No output generated.");
+                generatedHtml = outputCode.replace(/```html|```/gi, '').trim();
+                
+                document.getElementById('preview').srcdoc = generatedHtml;
+                
+                log.innerHTML += "<br>> Interface deployed.";
+                document.getElementById('exportBtn').style.display = "block";
+            } catch(e) { log.innerHTML += "<br>> <span style='color:red'>Error: " + e.message + "</span>"; }
+            document.getElementById('generate').disabled = false;
+            document.getElementById('generate').textContent = "Generate UI";
+            log.scrollTop = log.scrollHeight;
+        };
+        document.getElementById('exportBtn').onclick = () => {
+            if (!generatedHtml) return;
+            const blob = new Blob([generatedHtml], { type: 'text/html' });
+            const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = `UI_${Date.now()}.html`;
+            link.click();
+        };
+    [END_SCRIPT_TAG]
+</body>
+</html>
+</script>
+
+    <!-- ========================================== -->
+    <!-- OS FUNCTION BINDINGS & OVERRIDES           -->
+    <!-- ========================================== -->
+    <script>
+        window.tabs = [{ id: 1, title: 'Home', type: 'home', data: null }];
+        window.activeTabId = 1;
+
+        // Secure Extractor to prevent parser crashes
+        window.openAppSandbox = function(appTitle, scriptId) {
+            const rawContentElem = document.getElementById(scriptId);
+            if (!rawContentElem) return;
+            
+            // Un-escape the closing script tags perfectly
+            let rawContent = rawContentElem.textContent.replace(/\[END_SCRIPT_TAG\]/g, '</scr' + 'ipt>');
+            
+            const newId = Date.now();
+            window.tabs.push({ id: newId, title: appTitle, type: 'sandbox', data: rawContent });
+            window.switchTab(newId);
+        };
+
+        window.openNativeApp = function(appId, appTitle) {
+            const newId = Date.now();
+            window.tabs.push({ id: newId, title: appTitle, type: 'native-app', data: appId });
+            window.switchTab(newId);
+        };
+
+        window.switchTab = function(id) {
+            window.activeTabId = id;
+            const tab = window.tabs.find(t => t.id === id);
+            if (!tab) return;
+            
+            const layers = ['home-screen', 'browser-container', 'proxy-view', 'app-google-search'].map(vid => document.getElementById(vid));
+            
+            layers.forEach(el => {
+                if (el && !el.classList.contains('hidden')) {
+                    el.classList.add('hidden');
+                    el.classList.remove('flex');
+                }
+            });
+
+            setTimeout(() => {
+                if (tab.type === 'home') { 
+                    const el = document.getElementById('home-screen');
+                    if (el) { el.classList.remove('hidden'); el.classList.add('flex'); }
+                }
+                else if (tab.type === 'sandbox') { 
+                    const el = document.getElementById('browser-container');
+                    if (el) { el.classList.remove('hidden'); el.classList.add('flex'); }
+                    
+                    const wrapper = document.getElementById('iframes-wrapper');
+                    if (wrapper) {
+                        Array.from(wrapper.children).forEach(child => child.style.display = 'none');
+                        let frame = document.getElementById('frame-' + tab.id);
+                        
+                        if (!frame) {
+                            frame = document.createElement('iframe');
+                            frame.id = 'frame-' + tab.id;
+                            frame.className = "w-full h-full border-none absolute top-0 left-0 bg-white";
+                            wrapper.appendChild(frame);
+                            
+                            // BYPASS NEOCITIES CSP BLOCKS: Write raw HTML directly into the DOM
+                            const frameDoc = frame.contentWindow.document;
+                            frameDoc.open();
+                            frameDoc.write(tab.data);
+                            frameDoc.close();
+                        }
+                        frame.style.display = 'block';
+                    }
+                }
+                else if (tab.type === 'iframe') { 
+                    const el = document.getElementById('browser-container');
+                    if (el) { el.classList.remove('hidden'); el.classList.add('flex'); }
+                    
+                    const wrapper = document.getElementById('iframes-wrapper');
+                    if (wrapper) {
+                        Array.from(wrapper.children).forEach(child => child.style.display = 'none');
+                        let frame = document.getElementById('frame-' + tab.id);
+                        if (!frame) {
+                            frame = document.createElement('iframe');
+                            frame.id = 'frame-' + tab.id;
+                            frame.className = "w-full h-full border-none absolute top-0 left-0 bg-white";
+                            frame.src = tab.data;
+                            wrapper.appendChild(frame);
+                        }
+                        frame.style.display = 'block';
+                    }
+                }
+                else if (tab.type === 'proxy') {
+                    const el = document.getElementById('proxy-view');
+                    if (el) { el.classList.remove('hidden'); el.classList.add('flex'); }
+                    const urlDisplay = document.getElementById('proxy-url-display');
+                    if(urlDisplay) urlDisplay.innerText = String(tab.data).toUpperCase();
+                    
+                    const targetEl = document.getElementById('proxy-content');
+                    if(targetEl) {
+                        targetEl.innerHTML = '';
+                        const fullText = tab.proxyData || "";
+                        let i = 0;
+                        if(targetEl.typingInterval) clearInterval(targetEl.typingInterval);
+                        targetEl.typingInterval = setInterval(() => {
+                            targetEl.innerHTML += fullText.charAt(i);
+                            i++;
+                            if (i >= fullText.length) clearInterval(targetEl.typingInterval);
+                        }, 5);
+                    }
+                }
+                else if (tab.type === 'native-app') {
+                    const appElem = document.getElementById(tab.data);
+                    if(appElem) {
+                        appElem.classList.remove('hidden');
+                        appElem.classList.add('flex'); 
+                    }
+                    if (tab.data === 'app-google-search' && typeof window.gsBooted !== 'undefined' && !window.gsBooted && typeof window.runGsBootSequence === 'function') { 
+                        window.gsBooted = true; 
+                        window.runGsBootSequence(); 
+                    }
+                }
+            }, 10);
+
+            if (typeof window.updateUI === 'function') window.updateUI();
+        };
+
+        window.addNewTab = function() {
+            const newId = Date.now(); window.tabs.push({ id: newId, title: 'New Node', type: 'home', data: null }); window.switchTab(newId);
+        };
+        
+        window.closeTab = function(id) {
+            const frame = document.getElementById('frame-' + id);
+            if (frame) frame.remove();
+
+            if (window.tabs.length === 1) { 
+                window.tabs[0] = { id: Date.now(), title: 'Home', type: 'home', data: null }; 
+                window.switchTab(window.tabs[0].id); 
+                return; 
+            }
+            window.tabs = window.tabs.filter(t => t.id !== id);
+            if (window.activeTabId === id) window.activeTabId = window.tabs[window.tabs.length - 1].id;
+            window.switchTab(window.activeTabId);
+        };
+        
+        window.goHome = function() {
+            const tab = window.tabs.find(t => t.id === window.activeTabId);
+            if (tab) { tab.type = 'home'; tab.title = 'Home'; window.switchTab(window.activeTabId); }
+        };
+
+        window.activateNeuralProxy = async function() {
+            const tab = window.tabs.find(t => t.id === window.activeTabId);
+            if (!tab) return;
+            
+            if (tab.type === 'sandbox' || (tab.type === 'iframe' && (!tab.data.startsWith('http')))) {
+                const ctrlDisp = document.querySelector('.iframe-controls p');
+                if(ctrlDisp) {
+                    const ogText = ctrlDisp.innerText;
+                    ctrlDisp.innerText = "ERROR: CANNOT PROXY LOCAL NODES";
+                    ctrlDisp.classList.replace('text-gray-500', 'text-yellow-600');
+                    setTimeout(() => {
+                        ctrlDisp.innerText = ogText;
+                        ctrlDisp.classList.replace('text-yellow-600', 'text-gray-500');
+                    }, 3000);
+                }
+                return;
+            }
+            if (typeof window.originalActivateNeuralProxy === 'function') {
+                window.originalActivateNeuralProxy();
+            }
+        };
+
+        window.closeProxy = function() {
+            const tab = window.tabs.find(t => t.id === window.activeTabId);
+            if (tab) {
+                tab.type = 'iframe';
+                window.switchTab(window.activeTabId);
+            }
+        };
+
+        window.onload = () => {
+            window.updateUI(); 
+            updateTime();
+            setInterval(updateTime, 1000);
+            setInterval(() => { const el = document.getElementById('uptime-val'); if (el) el.innerText = parseInt(el.innerText) + 1; }, 1000);
+            window.switchTab(1);
+        };
+
+        function updateTime() { 
+            const el = document.getElementById('system-time'); 
+            if(el) {
+                const now = new Date();
+                const timeString = now.toLocaleTimeString('en-US', { hour12: false });
+                el.innerText = `Local Time: ${timeString}`; 
+            }
+        }
+
+        window.updateUI = function() {
+            const tc = document.getElementById('tabs-container');
+            tc.innerHTML = window.tabs.map(tab => {
+                const isActive = tab.id === window.activeTabId;
+                const baseClasses = "cursor-pointer px-4 py-2 text-sm whitespace-nowrap transition-all duration-200 flex items-center gap-2 border-b-2 font-medium";
+                const activeClasses = isActive ? "border-black text-gray-900" : "border-transparent text-gray-500 hover:text-gray-800 hover:border-gray-300";
+                
+                return `
+                <div onclick="window.switchTab(${tab.id})" class="${baseClasses} ${activeClasses}">
+                    ${tab.title} 
+                    <span onclick="event.stopPropagation(); window.closeTab(${tab.id})" class="text-xs opacity-50 hover:opacity-100 transition-opacity ml-1">×</span>
+                </div>
+                `;
+            }).join('');
+        };
+
+        window.gsBooted = false;
+
+        window.runGsBootSequence = function() {
+            const gsSearchInput = document.getElementById('google-search-input');
+            if (gsSearchInput) {
+                setTimeout(() => gsSearchInput.focus(), 100);
+            }
+        };
+
+        // NATIVE AI WEB SEARCH IMPLEMENTATION
+        const gsForm = document.getElementById('gs-google-form');
+        if (gsForm) {
+            gsForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const gsSearchInput = document.getElementById('google-search-input');
+                const gsOutputLog = document.getElementById('gs-output-log');
+                const gsResultsContainer = document.getElementById('gs-results-container');
+                const gsSearchWrapper = document.getElementById('gs-search-wrapper');
+
+                const query = gsSearchInput.value.trim();
+                if (!query) return;
+                
+                window.gsCurrentSearchQuery = query;
+                gsOutputLog.innerHTML = "";
+                gsResultsContainer.classList.add('hidden');
+                gsOutputLog.classList.remove('text-red-500');
+                
+                const logs = [
+                    "Querying global web data...",
+                    "Analyzing source nodes..."
+                ];
+
+                let logIndex = 0;
+                gsSearchInput.readOnly = true;
+
+                function showLog() {
+                    if (logIndex < logs.length) {
+                        gsOutputLog.innerText = logs[logIndex];
+                        logIndex++;
+                        setTimeout(showLog, 600);
+                    }
+                }
+                showLog();
+
+                try {
+                    const apiKey = "AIzaSyBNWjaPCQwyhGE4JsbBu9Ip5CFMeA4wsKc";
+                    const payload = {
+                        contents: [{ role: "user", parts: [{ text: `Perform a detailed web search for: "${query}". Format the response using clean Markdown with headers, bullet points, and source citations.` }] }],
+                        tools: [{ "google_search": {} }]
+                    };
+                    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, { 
+                        method: 'POST', 
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload) 
+                    });
+                    
+                    if(!res.ok) throw new Error("Search network error.");
+                    const data = await res.json();
+                    const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                    
+                    if(text) {
+                        gsResultsContainer.innerHTML = marked.parse(text);
+                        // Tailor the markdown styling using Tailwind classes directly
+                        const headers = gsResultsContainer.querySelectorAll('h1, h2, h3');
+                        headers.forEach(el => el.classList.add('font-bold', 'mt-6', 'mb-3', 'text-gray-900', 'border-b', 'border-gray-100', 'pb-2'));
+                        gsResultsContainer.querySelectorAll('p').forEach(el => el.classList.add('mb-4'));
+                        gsResultsContainer.querySelectorAll('ul').forEach(el => el.classList.add('list-disc', 'pl-6', 'mb-4', 'space-y-1'));
+                        gsResultsContainer.querySelectorAll('ol').forEach(el => el.classList.add('list-decimal', 'pl-6', 'mb-4', 'space-y-1'));
+                        gsResultsContainer.querySelectorAll('a').forEach(el => el.classList.add('text-blue-600', 'hover:underline', 'font-medium'));
+                        
+                        gsResultsContainer.classList.remove('hidden');
+                        gsSearchWrapper.classList.remove('pt-24'); // Shift search bar up neatly
+                        gsOutputLog.innerText = "Search complete.";
+                    } else {
+                        throw new Error("No web results found.");
+                    }
+                } catch(err) {
+                    gsOutputLog.innerText = `Error: ${err.message}`;
+                    gsOutputLog.classList.add('text-red-500');
+                }
+                
+                gsSearchInput.readOnly = false;
+            });
+        }
+    </script>
+</body>
+</html>
